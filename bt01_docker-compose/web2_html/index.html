@@ -3,35 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Web 2 - Node-RED API Consumer</title>
+    <title>Web 2 - API Điểm thi Sinh viên</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', Arial, sans-serif; min-height: 100vh; background: #f0f2f5; padding: 40px 16px; }
-        .box { background: #fff; max-width: 620px; margin: auto; padding: 32px; border-radius: 16px;
+        .box { background: #fff; max-width: 900px; margin: auto; padding: 32px; border-radius: 16px;
                box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
         h2 { color: #1e293b; text-align: center; margin-bottom: 6px; }
         .sub { text-align: center; color: #64748b; font-size: 14px; margin-bottom: 22px; }
         button { width: 100%; padding: 14px; background: #2563eb; color: #fff; border: none; border-radius: 10px;
                  font-size: 16px; cursor: pointer; transition: .2s; }
         button:hover { background: #1d4ed8; }
-        table { width: 100%; border-collapse: collapse; margin-top: 22px; }
-        th, td { border-bottom: 1px solid #e2e8f0; padding: 12px 10px; text-align: left; font-size: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 14px; }
+        th, td { border-bottom: 1px solid #e2e8f0; padding: 12px 10px; text-align: left; }
         th { background: #f8fafc; color: #334155; }
         .success { color: #16a34a; font-weight: 600; margin-top: 16px; text-align: center; }
+        .error { color: #b91c1c; margin-top: 16px; text-align: center; }
+        .student { margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; color: #475569; font-size: 14px; line-height: 1.8; }
+        .grade-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 13px; }
+        .grade-A { background: #dcfce7; color: #166534; }
+        .grade-B { background: #dbeafe; color: #1e40af; }
+        .grade-C { background: #fef9c3; color: #854d0e; }
+        .grade-D { background: #fed7aa; color: #9a3412; }
+        .grade-F { background: #fee2e2; color: #991b1b; }
     </style>
 </head>
 <body>
 <div class="box">
-    <h2>Dữ liệu từ Node-RED API</h2>
-    <p class="sub">GET <code>/api/tacke</code> — reverse proxy qua Nginx Proxy Manager</p>
-    <button onclick="loadData()">Gọi API Node-RED</button>
+    <h2>Điểm thi sinh viên (API Node-RED)</h2>
+    <p class="sub">GET <code>/api/diemthi</code> — reverse proxy cùng origin, thuật toán đổi điểm 10 → A/B/C/D/F</p>
+    <button onclick="loadData()">Gọi API Điểm thi</button>
     <div id="status" class="status"></div>
     <table id="tbl" style="display:none;">
         <thead>
-            <tr><th>STT</th><th>Họ Tên</th><th>Số tiền</th></tr>
+            <tr>
+                <th>STT</th>
+                <th>Họ tên</th>
+                <th>Môn học</th>
+                <th>Điểm 10</th>
+                <th>Điểm chữ</th>
+                <th>Điểm 4</th>
+            </tr>
         </thead>
         <tbody id="content"></tbody>
     </table>
+    <div class="student" aria-label="Thông tin sinh viên thực hiện">
+        <div><strong>Sinh viên:</strong> Trần Văn Khải</div>
+        <div><strong>Mã sinh viên:</strong> K235480106035</div>
+        <div><strong>Lớp:</strong> 59KMT</div>
+        <div><strong>Học phần:</strong> Lập trình Web</div>
+    </div>
 </div>
 
 <script>
@@ -39,28 +60,63 @@
         const status = document.getElementById('status');
         const tbl = document.getElementById('tbl');
         const tbody = document.getElementById('content');
-        status.innerHTML = "Đang gửi request...";
+        status.textContent = 'Đang gửi yêu cầu...';
+        status.className = 'sub';
+        tbl.style.display = 'none';
+        tbody.replaceChildren();
 
         try {
-            // Path tương đối -> NPM forward /api sang nodered:1880, không dính CORS
-            const res = await fetch('/api/tacke');
-            const data = await res.json();
-
-            if (data.ok === 1) {
-                status.innerHTML = `<p class="success">Phản hồi: ${data.msg}</p>`;
-                tbody.innerHTML = '';
-                data.dssv.forEach((item, index) => {
-                    tbody.innerHTML += `
-                        <tr>
-                            <td>${index + 1}</td>
-                            <td>${item.name}</td>
-                            <td>${item.money.toLocaleString()} VNĐ</td>
-                        </tr>`;
-                });
-                tbl.style.display = 'table';
+            // Dùng đường dẫn cùng origin để tránh cấu hình CORS và Mixed Content.
+            const res = await fetch('/api/diemthi', {
+                headers: { Accept: 'application/json' }
+            });
+            if (!res.ok) {
+                throw new Error(`Máy chủ trả về HTTP ${res.status}`);
             }
+
+            const data = await res.json();
+            if (data.ok !== 1 || !Array.isArray(data.du_lieu)) {
+                throw new Error(data.msg || 'Dữ liệu API không đúng định dạng mong đợi');
+            }
+
+            status.textContent = `Phản hồi: ${data.msg} (${data.tong_so_ban_ghi} bản ghi)`;
+            status.className = 'success';
+            data.du_lieu.forEach((item, index) => {
+                const row = document.createElement('tr');
+                // STT
+                let cell = document.createElement('td');
+                cell.textContent = String(index + 1);
+                row.appendChild(cell);
+                // Họ tên
+                cell = document.createElement('td');
+                cell.textContent = String(item.ho_ten ?? '');
+                row.appendChild(cell);
+                // Môn học
+                cell = document.createElement('td');
+                cell.textContent = `${item.ma_mh} - ${item.ten_mh}`;
+                row.appendChild(cell);
+                // Điểm 10
+                cell = document.createElement('td');
+                cell.textContent = Number(item.diem_10).toFixed(1);
+                row.appendChild(cell);
+                // Điểm chữ (có badge màu)
+                cell = document.createElement('td');
+                const badge = document.createElement('span');
+                badge.className = `grade-badge grade-${item.diem_chu}`;
+                badge.textContent = item.diem_chu;
+                cell.appendChild(badge);
+                row.appendChild(cell);
+                // Điểm 4
+                cell = document.createElement('td');
+                cell.textContent = Number(item.diem_4).toFixed(1);
+                row.appendChild(cell);
+
+                tbody.appendChild(row);
+            });
+            tbl.style.display = 'table';
         } catch (e) {
-            status.innerHTML = `<p style="color:red;text-align:center;">Lỗi gọi API: ${e.message}</p>`;
+            status.textContent = `Không tải được dữ liệu API: ${e.message}`;
+            status.className = 'error';
         }
     }
 </script>

@@ -1,62 +1,107 @@
 [
     {
-        "id": "f1b2c3d4e5f60001",
+        "id": "tab_api",
         "type": "tab",
-        "label": "Bai tap API",
+        "label": "Bai tap API - Điểm thi",
         "disabled": false,
-        "info": ""
+        "info": "API GET /api/diemthi: truy vấn điểm thi sinh viên, chuyển đổi thang 10 sang điểm chữ A/B/C/D/F"
     },
     {
-        "id": "f1b2c3d4e5f60002",
+        "id": "http_in_diemthi",
         "type": "http in",
-        "z": "f1b2c3d4e5f60001",
-        "name": "GET /api/tacke",
-        "url": "/api/tacke",
+        "z": "tab_api",
+        "name": "GET /api/diemthi",
+        "url": "/api/diemthi",
         "method": "get",
         "upload": false,
         "swaggerDoc": "",
         "wires": [
             [
-                "f1b2c3d4e5f60003"
+                "fn_query"
             ]
         ]
     },
     {
-        "id": "f1b2c3d4e5f60003",
+        "id": "fn_query",
         "type": "function",
-        "z": "f1b2c3d4e5f60001",
-        "name": "Tra ve danh sach sinh vien",
-        "func": "msg.payload = {\n    \"ok\": 1,\n    \"msg\": \"thành công\",\n    \"dssv\": [\n        { \"name\": \"Trần Văn Khải\", \"money\": 999999 },\n        { \"name\": \"Nguyễn Văn An\", \"money\": 123 },\n        { \"name\": \"Lê Thị Bình\", \"money\": 456 }\n    ]\n};\nreturn msg;",
+        "z": "tab_api",
+        "name": "Truy vấn JOIN 3 bảng",
+        "func": "msg.topic = \"SELECT sv.ho_ten, mh.ma_mh, mh.ten_mh, dt.diem_10 \" +\n    \"FROM diemthi dt \" +\n    \"JOIN sinhvien sv ON sv.id = dt.sinhvien_id \" +\n    \"JOIN monhoc mh ON mh.id = dt.monhoc_id \" +\n    \"ORDER BY sv.ho_ten, mh.ma_mh\";\nmsg.payload = [];\nreturn msg;",
         "outputs": 1,
+        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 500,
+        "x": 350,
         "y": 160,
         "wires": [
             [
-                "f1b2c3d4e5f60004",
-                "f1b2c3d4e5f60005"
+                "mysql_query"
             ]
         ]
     },
     {
-        "id": "f1b2c3d4e5f60004",
+        "id": "mysql_query",
+        "type": "mysql",
+        "z": "tab_api",
+        "mydb": "mysqlcfg_mariadb",
+        "name": "SELECT điểm thi",
+        "x": 580,
+        "y": 160,
+        "wires": [
+            [
+                "fn_format_grade"
+            ]
+        ]
+    },
+    {
+        "id": "mysqlcfg_mariadb",
+        "type": "MySQLdatabase",
+        "name": "mariadb",
+        "host": "mariadb",
+        "port": "3306",
+        "db": "btvn_db",
+        "tz": "",
+        "charset": "UTF8"
+    },
+    {
+        "id": "fn_format_grade",
+        "type": "function",
+        "z": "tab_api",
+        "name": "Chuyển đổi điểm 10 → chữ (A/B/C/D/F)",
+        "func": "const rows = msg.payload;\nconst result = [];\n\nrows.forEach(r => {\n    const diem10 = Number(r.diem_10);\n    let diemChu, diem4;\n    \n    // Thuật toán chuyển đổi thang 10 -> thang 4 (theo quy định phổ biến VN)\n    if (diem10 >= 8.5) { diemChu = 'A'; diem4 = 4.0; }\n    else if (diem10 >= 7.0) { diemChu = 'B'; diem4 = 3.0; }\n    else if (diem10 >= 5.5) { diemChu = 'C'; diem4 = 2.0; }\n    else if (diem10 >= 4.0) { diemChu = 'D'; diem4 = 1.0; }\n    else { diemChu = 'F'; diem4 = 0.0; }\n    \n    result.push({\n        ho_ten: r.ho_ten,\n        ma_mh: r.ma_mh,\n        ten_mh: r.ten_mh,\n        diem_10: diem10,\n        diem_chu: diemChu,\n        diem_4: diem4\n    });\n});\n\nmsg.payload = {\n    ok: 1,\n    msg: \"thành công\",\n    tong_so_ban_ghi: result.length,\n    du_lieu: result\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 820,
+        "y": 160,
+        "wires": [
+            [
+                "http_resp",
+                "debug_out"
+            ]
+        ]
+    },
+    {
+        "id": "http_resp",
         "type": "http response",
-        "z": "f1b2c3d4e5f60001",
-        "name": "Tra JSON",
+        "z": "tab_api",
+        "name": "Trả JSON",
         "statusCode": "",
         "headers": {},
-        "x": 760,
+        "x": 1060,
         "y": 120,
         "wires": []
     },
     {
-        "id": "f1b2c3d4e5f60005",
+        "id": "debug_out",
         "type": "debug",
-        "z": "f1b2c3d4e5f60001",
-        "name": "Xem ket qua",
+        "z": "tab_api",
+        "name": "Xem kết quả",
         "active": true,
         "tosidebar": true,
         "console": false,
@@ -65,7 +110,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 760,
+        "x": 1060,
         "y": 200,
         "wires": []
     }
