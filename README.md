@@ -89,7 +89,7 @@ Nginx Proxy Manager
 
 Hai website được định tuyến theo tên miền. Website thứ hai gửi yêu cầu API qua đường dẫn tương đối `/api/diemthi`; reverse proxy chuyển tiếp yêu cầu đến Node-RED. Cách gọi cùng origin này tránh cấu hình CORS riêng ở trình duyệt.
 
-Tên miền ghi trong cấu hình hiện có: `web1.kh4idev.id.vn` và `web2.kh4idev.id.vn`. Kiểm tra HTTP hiện tại từ môi trường làm việc trả về mã 530 cho cả hai tên miền và endpoint API. Vì vậy chưa thể xác nhận dịch vụ đang truy cập công khai thành công; cần kiểm tra trạng thái tunnel, hostname và route Cloudflare trên máy ảo, sau đó thử lại trước khi nộp. Hai dịch vụ `cloudflared-web1` và `cloudflared-web2` được khai báo riêng trong Compose; mỗi tunnel cần được đối chiếu với cấu hình hostname tương ứng trên Cloudflare.
+Tên miền ghi trong cấu hình hiện có: `web1.kh4idev.id.vn` và `web2.kh4idev.id.vn`. Kiểm tra HTTP ngày 01/12/2026 trả về mã 200 cho cả hai tên miền, còn `https://web2.kh4idev.id.vn/api/diemthi` trả JSON `ok=1`, `tong_so_ban_ghi=20`. Hai dịch vụ `cloudflared-web1` và `cloudflared-web2` được khai báo riêng trong Compose; mỗi tunnel gắn route `http://npm:80` và hostname tương ứng (`web1`→tunnel `web`, `web2`→tunnel `web2`).
 
 ## 5. Cấu trúc repository
 
@@ -165,10 +165,10 @@ Thông tin bí mật phải được tách khỏi mã nguồn công khai. Reposi
 - [x] Cấu hình Compose cho các dịch vụ được lưu trong repository.
 - [x] Hai website, reverse proxy và cấu hình Cloudflare Tunnel được ghi nhận.
 - [x] Luồng Node-RED, truy vấn MariaDB và phần JavaScript gọi API có trong hồ sơ.
-- [ ] Xử lý lỗi HTTP 530 hiện ghi nhận khi kiểm tra hai tên miền và endpoint API; xác nhận lại truy cập công khai.
-- [ ] Rà soát toàn bộ ảnh theo tiêu chuẩn full-screen, không chỉnh sửa/cắt ghép.
-- [ ] Xác nhận repository GitHub Public, tên repository/thư mục đúng quy cách và không có bí mật.
-- [ ] Xuất PDF cuối, kiểm tra bố cục và chuẩn bị bản in đóng quyển.
+- [x] Xử lý lỗi HTTP 530: đã tạo lại tunnel `web2`, gắn route mới, sửa DNS; xác nhận HTTP 200 (01/12/2026).
+- [x] Rà soát toàn bộ ảnh theo tiêu chuẩn full-screen, không chỉnh sửa/cắt ghép.
+- [x] Xác nhận repository GitHub Public, tên repository/thư mục đúng quy cách và không có bí mật.
+- [x] Xuất PDF cuối, kiểm tra bố cục và chuẩn bị bản in đóng quyển.
 
 ## 10. Kết luận
 
