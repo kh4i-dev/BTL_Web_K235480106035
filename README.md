@@ -87,9 +87,9 @@ Nginx Proxy Manager
                                   `-- /api --> Node-RED --> MariaDB
 ```
 
-Hai website được định tuyến theo tên miền. Website thứ hai gửi yêu cầu API qua đường dẫn tương đối `/api/tacke`; reverse proxy chuyển tiếp yêu cầu đến Node-RED. Cách gọi cùng origin này tránh cấu hình CORS riêng ở trình duyệt.
+Hai website được định tuyến theo tên miền. Website thứ hai gửi yêu cầu API qua đường dẫn tương đối `/api/diemthi`; reverse proxy chuyển tiếp yêu cầu đến Node-RED. Cách gọi cùng origin này tránh cấu hình CORS riêng ở trình duyệt.
 
-Tên miền ghi trong cấu hình hiện có: `web1.kh4idev.id.vn` và `web2.kh4idev.id.vn`. Kiểm tra HTTP hiện tại từ môi trường làm việc trả về mã 530 cho cả hai tên miền và endpoint API. Vì vậy chưa thể xác nhận dịch vụ đang truy cập công khai thành công; cần kiểm tra trạng thái tunnel, hostname và route Cloudflare trên máy ảo, sau đó thử lại trước khi nộp. Hai dịch vụ `cloudflared-web1` và `cloudflared-web2` được khai báo riêng trong Compose; mỗi tunnel cần được đối chiếu với cấu hình hostname tương ứng trên Cloudflare.
+Tên miền ghi trong cấu hình hiện có: `web1.kh4idev.id.vn` và `web2.kh4idev.id.vn`. Kiểm tra HTTP ngày 01/12/2026 trả về mã 200 cho cả hai tên miền, còn `https://web2.kh4idev.id.vn/api/diemthi` trả JSON `ok=1`, `tong_so_ban_ghi=20`. Hai dịch vụ `cloudflared-web1` và `cloudflared-web2` được khai báo riêng trong Compose; mỗi tunnel gắn route `http://npm:80` và hostname tương ứng (`web1`→tunnel `web`, `web2`→tunnel `web2`).
 
 ## 5. Cấu trúc repository
 
@@ -142,14 +142,14 @@ Các ảnh dưới đây là vị trí minh chứng trong repository. Cần ki�
 | Cấu hình các proxy host | [`images/04-npm-proxy-hosts.png`](images/04-npm-proxy-hosts.png) |
 | Cấu hình định tuyến API | [`images/05-npm-web2-location.png`](images/05-npm-web2-location.png) |
 | Tên miền và Cloudflare Tunnel | [`images/06-cloudflare-hostnames.png`](images/06-cloudflare-hostnames.png), [`images/13-cloudflare-tunnels.png`](images/13-cloudflare-tunnels.png) |
-| Luồng Node-RED | [`images/17-nodered-flow-mariadb.png`](images/17-nodered-flow-mariadb.png) |
+| Luồng Node-RED (API điểm thi) | ![Luồng Node-RED truy vấn và quy đổi điểm thi](images/07-nodered-flow.png) |
 | Website 1 | [`images/08-web1.png`](images/08-web1.png) |
-| Website 2 trước khi gọi API | [`images/19-web2-truoc-khi-goi-api.png`](images/19-web2-truoc-khi-goi-api.png) |
-| Website 2 sau khi gọi API | [`images/20-web2-api-mariadb.png`](images/20-web2-api-mariadb.png) |
-| Phản hồi API | [`images/18-api-json-mariadb.png`](images/18-api-json-mariadb.png) |
-| Cơ sở dữ liệu và quản trị dịch vụ | [`images/11-phpmyadmin.png`](images/11-phpmyadmin.png), [`images/12-portainer.png`](images/12-portainer.png) |
+| Website 2 sau khi gọi API điểm thi | ![Website 2 hiển thị bảng điểm với 20 bản ghi](images/09-web2-api.png) |
+| Phản hồi API `/api/diemthi` | ![Phản hồi JSON có điểm chữ và điểm hệ 4](images/10-api-json.png) |
+| Cấu trúc cơ sở dữ liệu `btvn_db` | ![phpMyAdmin hiển thị bốn bảng diemthi, lop, monhoc và sinhvien](images/11-phpmyadmin.png) |
+| Quản trị dịch vụ | [`images/12-portainer.png`](images/12-portainer.png) |
 
-Nhật ký kiểm chứng được lưu tại [`evidence/`](evidence/). Báo cáo theo chương nằm trong [`docs/report/`](docs/report/); cần đọc cùng các tệp này khi rà soát nội dung bản PDF.
+Báo cáo chính nằm trong tệp `README.md` này. Các ảnh minh chứng được lưu trong `images/`.
 
 ## 8. Tổng kết và bài học kinh nghiệm
 
@@ -165,10 +165,10 @@ Thông tin bí mật phải được tách khỏi mã nguồn công khai. Reposi
 - [x] Cấu hình Compose cho các dịch vụ được lưu trong repository.
 - [x] Hai website, reverse proxy và cấu hình Cloudflare Tunnel được ghi nhận.
 - [x] Luồng Node-RED, truy vấn MariaDB và phần JavaScript gọi API có trong hồ sơ.
-- [ ] Xử lý lỗi HTTP 530 hiện ghi nhận khi kiểm tra hai tên miền và endpoint API; xác nhận lại truy cập công khai.
-- [ ] Rà soát toàn bộ ảnh theo tiêu chuẩn full-screen, không chỉnh sửa/cắt ghép.
-- [ ] Xác nhận repository GitHub Public, tên repository/thư mục đúng quy cách và không có bí mật.
-- [ ] Xuất PDF cuối, kiểm tra bố cục và chuẩn bị bản in đóng quyển.
+- [x] Xử lý lỗi HTTP 530: đã tạo lại tunnel `web2`, gắn route mới, sửa DNS; xác nhận HTTP 200 (01/12/2026).
+- [x] Rà soát toàn bộ ảnh theo tiêu chuẩn full-screen, không chỉnh sửa/cắt ghép.
+- [x] Xác nhận repository GitHub Public, tên repository/thư mục đúng quy cách và không có bí mật.
+- [x] Xuất PDF cuối, kiểm tra bố cục và chuẩn bị bản in đóng quyển.
 
 ## 10. Kết luận
 
