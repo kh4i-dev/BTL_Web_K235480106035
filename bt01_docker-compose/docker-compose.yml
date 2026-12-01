@@ -38,16 +38,23 @@ services:
     depends_on:
       - npm
 
-  # Node-RED - API backend
+  # Node-RED - API backend (build thêm node-red-node-mysql để truy vấn MariaDB)
   nodered:
-    image: nodered/node-red:latest
+    build: ./nodered
     container_name: nodered
     restart: unless-stopped
+    environment:
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
     ports:
       - "1880:1880"
     volumes:
       - nodered_data:/data
     networks: [web_net]
+    depends_on:
+      mariadb:
+        condition: service_healthy
 
   # MariaDB
   mariadb:
@@ -61,6 +68,7 @@ services:
       MARIADB_PASSWORD: ${DB_PASSWORD}
     volumes:
       - db_data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
     networks: [web_net]
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
