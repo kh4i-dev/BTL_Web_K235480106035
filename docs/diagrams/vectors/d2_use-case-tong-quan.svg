@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Arial, Helvetica, sans-serif">
+<rect width="1600" height="900" fill="#fff"/>
+<rect x="200" y="80" width="1220" height="720" fill="none" stroke="#000" stroke-width="2" rx="6" ry="6"/>
+<circle cx="120" cy="420" r="10" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="120" y1="430" x2="120" y2="452" stroke="#000" stroke-width="2"/>
+<line x1="104" y1="438" x2="136" y2="438" stroke="#000" stroke-width="2"/>
+<line x1="120" y1="452" x2="107" y2="472" stroke="#000" stroke-width="2"/>
+<line x1="120" y1="452" x2="133" y2="472" stroke="#000" stroke-width="2"/>
+<circle cx="1480" cy="420" r="10" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="1480" y1="430" x2="1480" y2="452" stroke="#000" stroke-width="2"/>
+<line x1="1464" y1="438" x2="1496" y2="438" stroke="#000" stroke-width="2"/>
+<line x1="1480" y1="452" x2="1467" y2="472" stroke="#000" stroke-width="2"/>
+<line x1="1480" y1="452" x2="1493" y2="472" stroke="#000" stroke-width="2"/>
+<ellipse cx="340" cy="180" rx="130" ry="34" fill="#fff" stroke="#000" stroke-width="2"/>
+<ellipse cx="340" cy="340" rx="135" ry="34" fill="#fff" stroke="#000" stroke-width="2"/>
+<ellipse cx="340" cy="500" rx="135" ry="34" fill="#fff" stroke="#000" stroke-width="2"/>
+<ellipse cx="340" cy="660" rx="130" ry="34" fill="#fff" stroke="#000" stroke-width="2"/>
+<ellipse cx="1100" cy="180" rx="145" ry="34" fill="#fff" stroke="#000" stroke-width="2"/>
+<ellipse cx="950" cy="340" rx="145" ry="34" fill="#fff" stroke="#000" stroke-width="2"/>
+<ellipse cx="1100" cy="500" rx="145" ry="34" fill="#fff" stroke="#000" stroke-width="2"/>
+<ellipse cx="950" cy="660" rx="145" ry="34" fill="#fff" stroke="#000" stroke-width="2"/>
+<ellipse cx="1250" cy="660" rx="155" ry="34" fill="#fff" stroke="#000" stroke-width="2"/>
+<line x1="120" y1="438" x2="228" y2="197" stroke="#000" stroke-width="2"/>
+<line x1="120" y1="438" x2="209" y2="348" stroke="#000" stroke-width="2"/>
+<line x1="120" y1="438" x2="207" y2="495" stroke="#000" stroke-width="2"/>
+<line x1="120" y1="438" x2="224" y2="644" stroke="#000" stroke-width="2"/>
+<line x1="1480" y1="438" x2="1241" y2="188" stroke="#000" stroke-width="2"/>
+<line x1="1480" y1="438" x2="1095" y2="342" stroke="#000" stroke-width="2"/>
+<line x1="1480" y1="438" x2="1245" y2="498" stroke="#000" stroke-width="2"/>
+<line x1="1480" y1="438" x2="1094" y2="656" stroke="#000" stroke-width="2"/>
+<line x1="1480" y1="438" x2="1389" y2="645" stroke="#000" stroke-width="2"/>
+<text x="800" y="36" text-anchor="middle" font-size="22" fill="#000">Sơ đồ Use Case tổng quan</text>
+<text x="800" y="60" text-anchor="middle" font-size="14" fill="#444">Hệ thống web đa dịch vụ với Docker Compose, Nginx Proxy Manager và Node-Red API</text>
+<text x="215" y="106" text-anchor="start" font-size="13" fill="#000">Hệ thống Web Đa Dịch Vụ</text>
+<text x="115" y="492" text-anchor="end" font-size="14" fill="#000">Khách hàng</text>
+<text x="115" y="508" text-anchor="end" font-size="11" fill="#555">Người dùng cuối</text>
+<text x="1485" y="492" text-anchor="start" font-size="14" fill="#000">Quản trị viên</text>
+<text x="1485" y="508" text-anchor="start" font-size="11" fill="#555">Admin hệ thống</text>
+<text x="340" y="168" text-anchor="middle" font-size="13" fill="#000">Đăng nhập /</text>
+<text x="340" y="184" text-anchor="middle" font-size="13" fill="#000">Đăng ký tài khoản</text>
+<text x="340" y="328" text-anchor="middle" font-size="13" fill="#000">Truy cập Website</text>
+<text x="340" y="344" text-anchor="middle" font-size="13" fill="#000">Thứ nhất</text>
+<text x="340" y="488" text-anchor="middle" font-size="13" fill="#000">Truy cập Website</text>
+<text x="340" y="504" text-anchor="middle" font-size="13" fill="#000">Thứ hai</text>
+<text x="340" y="648" text-anchor="middle" font-size="13" fill="#000">Gọi API bảng điểm</text>
+<text x="340" y="664" text-anchor="middle" font-size="13" fill="#000">(REST endpoint)</text>
+<text x="1100" y="168" text-anchor="middle" font-size="13" fill="#000">Cấu hình Nginx</text>
+<text x="1100" y="184" text-anchor="middle" font-size="13" fill="#000">Proxy và tên miền</text>
+<text x="950" y="328" text-anchor="middle" font-size="13" fill="#000">Giám sát container</text>
+<text x="950" y="344" text-anchor="middle" font-size="13" fill="#000">Docker logs</text>
+<text x="1100" y="488" text-anchor="middle" font-size="13" fill="#000">Thiết kế luồng</text>
+<text x="1100" y="504" text-anchor="middle" font-size="13" fill="#000">API Node-Red</text>
+<text x="950" y="648" text-anchor="middle" font-size="13" fill="#000">Quản trị dữ liệu</text>
+<text x="950" y="664" text-anchor="middle" font-size="13" fill="#000">MySQL backup</text>
+<text x="1250" y="648" text-anchor="middle" font-size="13" fill="#000">Bảo mật DNS qua</text>
+<text x="1250" y="664" text-anchor="middle" font-size="13" fill="#000">CloudFlare Tunnel</text>
+</svg>
